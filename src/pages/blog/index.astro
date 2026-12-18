@@ -67,7 +67,7 @@ const groups = [
   button[aria-selected=true] { color: var(--ink); font-weight: 600; }
   button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: #111; transform: scaleX(0); }
   button[aria-selected=true]::after { transform: scaleX(1); }
-  section p { color: #666; font-size: 14px; margin: 18px 0 36px; }
+  section p { color: #666; font-size: 14px; margin: 18px 0 10px; }
   @media (prefers-reduced-motion: no-preference) {
     button::after { transition: transform .22s ease; }
     section { animation: appear .24s ease-out; }

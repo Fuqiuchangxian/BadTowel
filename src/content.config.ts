@@ -8,6 +8,7 @@ const schema = z.object({
   title: z.string(),
   date: z.string(),
   public: z.boolean().default(true),
+  starred: z.boolean().default(false),
   lockReason: z.string().default(''),
 });
 

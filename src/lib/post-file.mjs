@@ -11,13 +11,14 @@ export function parsePost(text) {
     const v = line.slice(i + 1).trim();
     data[line.slice(0, i).trim()] = v.startsWith('"') ? JSON.parse(v) : v === 'false' ? false : v === 'true' ? true : v;
   }
-  return { public: true, lockReason: '', ...data, body: m[2].replace(/^\n+/, '').trimEnd() };
+  return { public: true, starred: false, lockReason: '', ...data, body: m[2].replace(/^\n+/, '').trimEnd() };
 }
 
 /** 未公开的文章正文也写进文件，但博客页面不会渲染它 */
 export function serializePost(p) {
   let fm = `title: ${JSON.stringify(p.title)}\ndate: ${JSON.stringify(p.date)}\n`;
   if (p.category === 'study') fm += 'category: "study"\n';
+  if (p.starred === true) fm += 'starred: true\n';
   if (!p.public) fm += `public: false\nlockReason: ${JSON.stringify(p.lockReason)}\n`;
   return `---\n${fm}---\n\n${p.body}\n`;
 }
@@ -28,6 +29,7 @@ export function cleanPost(input) {
     title: String(input.title ?? '').trim(),
     date: String(input.date ?? ''),
     category: input.category === 'study' ? 'study' : 'essay',
+    starred: input.starred === true,
     public: input.public !== false,
     lockReason: String(input.lockReason ?? '').trim(),
     body: String(input.body ?? '').replace(/\r\n/g, '\n').trim(),
@@ -46,3 +48,13 @@ export function nextId(names) {
 }
 
 export const sortPosts = (posts) => posts.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+/** 后台快速切换星标时只改元数据，不重新格式化旧稿或写入编辑器中的草稿。 */
+export function setStar(text, starred) {
+  if (typeof starred !== 'boolean') throw new Error('星标状态不正确');
+  const match = text.match(/^---(\r?\n)([\s\S]*?\r?\n)---(?=\r?\n|$)/);
+  if (!match) throw new Error('无法识别文章头部，未修改');
+  const [, newline, fields] = match;
+  const clean = fields.replace(/^starred:[^\r\n]*\r?\n/gm, '');
+  return `---${newline}${clean}${starred ? `starred: true${newline}` : ''}---${text.slice(match[0].length)}`;
+}

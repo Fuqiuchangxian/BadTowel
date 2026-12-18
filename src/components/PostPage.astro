@@ -22,6 +22,7 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
 <BlogBase kind={kind} title={title} description={excerpt} back={listUrl}>
   <article class:list={{ poem: kind === 'poetry' }}>
     <h1>{title}</h1>
+    {post.data.starred && <p class="meta author-note">这是作者认为喜欢的内容。</p>}
     <p class="meta">{formatDate(date)}</p>
     {
       locked ? (
@@ -78,6 +79,8 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
     letter-spacing: 0.04em;
   }
   h1 + .meta { margin-top: 8px; }
+  article .author-note { color: #737373; font-size: 13px; letter-spacing: .02em; }
+  article .author-note + .meta { margin-top: 3px; }
   .body { margin-top: 56px; }
   /* 原文靠换行断句，所以段内换行也要保留 */
   .body :global(p) { white-space: pre-line; }

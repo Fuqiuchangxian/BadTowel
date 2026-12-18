@@ -3,27 +3,32 @@
 import { sections, type Kind } from '../lib/blog';
 
 interface Props {
-  posts: { id: string; data: { title: string; date: string; public: boolean } }[];
+  posts: { id: string; data: { title: string; date: string; public: boolean; starred: boolean } }[];
   kind: Kind;
 }
 const { posts, kind } = Astro.props;
 const base = sections[kind].path;
-const rows = posts.map((p, i) => ({
-  post: p,
-  year: p.data.date.slice(0, 4),
-  firstOfYear: i === 0 || posts[i - 1].data.date.slice(0, 4) !== p.data.date.slice(0, 4),
-}));
+const count = posts.filter(p => p.data.starred).length;
+const rows = posts.map((post, i) => {
+  const year = post.data.date.slice(0, 4);
+  return { post, year, firstOfYear: i === 0 || posts[i - 1].data.date.slice(0, 4) !== year };
+});
 ---
 
+<div data-post-list>
+  <label class="filter" hidden>
+    <input type="checkbox" />只看作者喜欢的内容 <span class="meta">{count}</span>
+  </label>
 {
-  rows.length === 0 ? (
+  posts.length === 0 ? (
     <p class="meta">{sections[kind].empty}</p>
   ) : (
     <ol class:list={['list', { poems: kind === 'poetry' }]}>
       {rows.map(({ post, year, firstOfYear }) => (
-        <li class:list={{ gap: firstOfYear }}>
+        <li data-year={year} class:list={{ starred: post.data.starred, gap: firstOfYear }}>
           <span class="year meta">{firstOfYear ? year : ''}</span>
           <a href={`${base}${post.id}/`} target="_blank" rel="noopener" class:list={['title', { locked: !post.data.public }]}>
+            {post.data.starred && <span class="star" role="img" aria-label="作者喜欢">★</span>}
             {post.data.title}
           </a>
           <span class="meta">{post.data.date.slice(5).replace('-', '.')}</span>
@@ -32,10 +37,51 @@ const rows = posts.map((p, i) => ({
     </ol>
   )
 }
+  <p class="meta" role="status" data-empty hidden>这个栏目还没有星标内容。</p>
+</div>
+
+<script>
+  const lists = document.querySelectorAll<HTMLElement>('[data-post-list]');
+  function filter(starredOnly: boolean) {
+    for (const list of lists) {
+      list.querySelector('input')!.checked = starredOnly;
+      let previousYear = '';
+      let visible = 0;
+      for (const row of list.querySelectorAll('li')) {
+        row.hidden = starredOnly && !row.classList.contains('starred');
+        if (row.hidden) continue;
+        const year = row.dataset.year!;
+        row.classList.toggle('gap', visible > 0 && year !== previousYear);
+        row.querySelector('.year')!.textContent = year !== previousYear ? year : '';
+        previousYear = year;
+        visible++;
+      }
+      list.querySelector<HTMLElement>('[data-empty]')!.hidden = !starredOnly || visible > 0 || !list.querySelector('ol');
+      const tabId = list.closest('[role=tabpanel]')?.getAttribute('aria-labelledby');
+      if (tabId) document.querySelector(`#${tabId} .meta`)!.textContent = String(visible);
+    }
+  }
+  for (const list of lists) {
+    const input = list.querySelector('input')!;
+    list.querySelector('label')!.hidden = false;
+    input.onchange = () => {
+      const url = new URL(location.href);
+      if (input.checked) url.searchParams.set('starred', '1');
+      else url.searchParams.delete('starred');
+      history.replaceState(null, '', url);
+      filter(input.checked);
+    };
+  }
+  filter(new URLSearchParams(location.search).get('starred') === '1');
+</script>
 
 <style>
+  .filter:not([hidden]) { display: flex; width: fit-content; align-items: center; gap: 7px; cursor: pointer; color: #555; font-size: 13px; padding: 6px 0; margin-bottom: 22px; }
+  .filter input { margin: 0; accent-color: var(--highlight); }
+  .star { color: #ac7000; font: 16px/1 system-ui, sans-serif; margin-right: .45em; }
+  .starred .title:not(.locked) { color: var(--highlight); font-weight: 600; }
   .list { list-style: none; padding: 0; }
-  .list li {
+  .list li:not([hidden]) {
     display: grid;
     grid-template-columns: 4.5em 1fr auto;
     align-items: baseline;

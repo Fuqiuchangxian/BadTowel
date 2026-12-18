@@ -6,7 +6,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { exec, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { cleanPost, nextId, parsePost, serializePost, sortPosts } from '../src/lib/post-file.mjs';
+import { cleanPost, nextId, parsePost, serializePost, setStar, sortPosts } from '../src/lib/post-file.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIRS = { blog: 'src/content/blog', poetry: 'src/content/poetry' };
@@ -30,8 +30,8 @@ const names = async (kind) => (await readdir(dirOf(kind))).filter((f) => f.endsW
 async function listPosts(kind) {
   const posts = await Promise.all(
     (await names(kind)).map(async (f) => {
-      const { title, date, public: pub, category = 'essay' } = parsePost(await readFile(path.join(dirOf(kind), f), 'utf8'));
-      return { id: f.slice(0, -3), title, date, public: pub, category };
+      const { title, date, public: pub, starred, category = 'essay' } = parsePost(await readFile(path.join(dirOf(kind), f), 'utf8'));
+      return { id: f.slice(0, -3), title, date, public: pub, category, starred };
     }),
   );
   return sortPosts(posts);
@@ -40,11 +40,15 @@ async function listPosts(kind) {
 const getPost = async (kind, id) => ({ id, ...parsePost(await readFile(path.join(dirOf(kind), `${id}.md`), 'utf8')) });
 
 async function publish(input) {
-  const p = cleanPost(input);
+  const starOnly = input.action === 'setStar';
+  if (starOnly && !/^\d+$/.test(String(input.id))) throw new Error('文章编号不对');
   const kind = kindOf(input.kind);
   const isNew = !input.id;
   const id = isNew ? nextId(await names(kind)) : String(input.id);
-  await writeFile(path.join(dirOf(kind), `${id}.md`), serializePost(p));
+  const file = path.join(dirOf(kind), `${id}.md`);
+  const original = starOnly ? await readFile(file, 'utf8') : '';
+  const p = starOnly ? parsePost(original) : cleanPost(input);
+  await writeFile(file, starOnly ? setStar(original, input.starred) : serializePost(p));
 
   const rel = `${DIRS[kind]}/${id}.md`;
   const log = [];

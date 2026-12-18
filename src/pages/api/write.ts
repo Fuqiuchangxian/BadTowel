@@ -4,7 +4,7 @@
 //   WRITE_PASSWORD 发布密码
 import type { APIRoute } from 'astro';
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { cleanPost, nextId, parsePost, serializePost, sortPosts } from '../../lib/post-file.mjs';
+import { cleanPost, nextId, parsePost, serializePost, setStar, sortPosts } from '../../lib/post-file.mjs';
 
 export const prerender = false;
 
@@ -82,8 +82,8 @@ export const GET: APIRoute = async ({ request, url }) => {
       return file ? json({ id, ...parsePost(file.text) }) : json({ error: '找不到这篇文章' }, 404);
     }
     const posts = files.map((f) => {
-      const { title, date, public: pub, category = 'essay' } = parsePost(f.text);
-      return { id: f.name.slice(0, -3), title, date, public: pub, category };
+      const { title, date, public: pub, starred, category = 'essay' } = parsePost(f.text);
+      return { id: f.name.slice(0, -3), title, date, public: pub, category, starred };
     });
     return json(sortPosts(posts));
   } catch (e) {
@@ -96,16 +96,19 @@ export const POST: APIRoute = async ({ request }) => {
   if (denied) return denied;
   try {
     const input = await request.json();
-    const post = cleanPost(input);
+    const starOnly = input.action === 'setStar';
+    if (starOnly && !/^\d+$/.test(String(input.id))) return json({ error: '文章编号不对' }, 400);
     const kind = kindOf(input.kind);
     const files = await readAll(kind);
     const isNew = !input.id;
     const id = isNew ? nextId(files.map((f) => f.name)) : String(input.id);
     const existing = files.find((f) => f.name === `${id}.md`);
-    const content = serializePost(post);
+    if (starOnly && !existing) return json({ error: '找不到这篇文章' }, 404);
+    const post = starOnly ? parsePost(existing!.text) : cleanPost(input);
+    const content = starOnly ? setStar(existing!.text, input.starred) : serializePost(post);
     const url = `${SITE}/${kind}/${id}/`;
 
-    if (existing && existing.text.replace(/\r\n/g, '\n') === content) {
+    if (existing && existing.text.replace(/\r\n/g, '\n') === content.replace(/\r\n/g, '\n')) {
       return json({ id, url, log: ['内容没有变化'] });
     }
     await github(`/repos/${REPO}/contents/${DIRS[kind]}/${id}.md`, {

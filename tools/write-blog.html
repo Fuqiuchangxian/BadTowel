@@ -97,8 +97,12 @@
       .old { margin-top: 120px; }
       .old h2 { margin: 0 0 16px; font-size: 13px; font-weight: 400; color: #999; }
       .old ol { list-style: none; margin: 0; padding: 0; }
-      .old li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+      .old li { display: grid; grid-template-columns: 36px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; }
       .old li button { text-align: left; }
+      .old li .star { text-align: center; font-size: 20px; color: #777; line-height: 36px; text-decoration: none; }
+      .old li .star[aria-pressed=true], .star-label:has(:checked) { color: #996000; }
+      .row #starred { accent-color: #996000; }
+      #star-status { color: #555; font-size: 13px; }
       .old li.on button { font-weight: 600; }
       .old .locked { color: #999; }
 
@@ -140,6 +144,7 @@
         <option value="essay">随想</option>
         <option value="study">手记</option>
       </select>
+      <label class="meta star-label"><input id="starred" type="checkbox" />★ 作者星标</label>
       <label class="meta"><input id="private" type="checkbox" />未公开</label>
       <input id="reason" placeholder="不公开的理由（会显示给读者）" hidden />
     </div>
@@ -155,6 +160,7 @@
 
     <section class="old">
       <h2 id="old-h">以前的文章 · 点击修改</h2>
+      <p id="star-status" role="status">点标题旁的 ☆ 可以直接设置或取消作者星标。</p>
       <ol id="list"></ol>
     </section>
     </main>
@@ -217,6 +223,7 @@
           title: $('#title').value,
           date: $('#date').value,
           category: $('#category').value,
+          starred: $('#starred').checked,
           public: !$('#private').checked,
           lockReason: $('#reason').value,
           body: $('#body').value,
@@ -228,6 +235,7 @@
         $('#date').value = p.date || today();
         $('#category').value = mode === 'poetry' ? 'essay' : p.category || mode;
         $('#category').hidden = !current || mode === 'poetry';
+        $('#starred').checked = p.starred === true;
         $('#private').checked = p.public === false;
         $('#reason').value = p.lockReason || '';
         $('#body').value = p.body || '';
@@ -249,6 +257,39 @@
 
       const leaveOk = () => !dirty || confirm('当前内容还没发布，确定要离开吗？');
 
+      function starButton(post) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'star';
+        function render() {
+          button.textContent = post.starred ? '★' : '☆';
+          button.setAttribute('aria-pressed', String(!!post.starred));
+          button.setAttribute('aria-label', `《${post.title}》作者星标`);
+          button.title = post.starred ? '取消星标' : '添加星标';
+        }
+        render();
+        button.onclick = async () => {
+          const starred = !post.starred;
+          if (!confirm(`为《${post.title}》${button.title}并同步到网站？不会发布编辑框里的修改。`)) return;
+          const status = $('#star-status');
+          const controls = [...document.querySelectorAll('#editor button, #new, #starred')];
+          controls.forEach(el => el.disabled = true);
+          status.textContent = '正在保存星标…';
+          try {
+            await api('', { action: 'setStar', id: post.id, starred });
+            post.starred = starred;
+            render();
+            if (current === post.id) $('#starred').checked = starred;
+            status.textContent = `《${post.title}》已${starred ? '添加' : '取消'}星标，网站部署后生效。`;
+          } catch (e) {
+            status.textContent = `星标未确认保存：${e.message}`;
+          } finally {
+            controls.forEach(el => el.disabled = false);
+          }
+        };
+        return button;
+      }
+
       async function loadList() {
         const id = ++requestId;
         const posts = await api();
@@ -265,7 +306,7 @@
             const d = document.createElement('span');
             d.className = 'meta';
             d.textContent = p.date.replaceAll('-', '.');
-            li.append(b, d);
+            li.append(starButton(p), b, d);
             return li;
           }),
         );
@@ -298,6 +339,7 @@
       }
 
       function showChannel() {
+        $('#star-status').textContent = '点标题旁的 ☆ 可以直接设置或取消作者星标。';
         document.title = `写${names[mode]} · 毛巾坏`;
         $('#new').textContent = `+ 新${names[mode]}`;
         $('#old-h').textContent = `以前的${names[mode]} · 点击修改`;
@@ -358,7 +400,7 @@
         }
       }
 
-      for (const el of ['#title', '#date', '#category', '#private', '#reason', '#body']) {
+      for (const el of ['#title', '#date', '#category', '#starred', '#private', '#reason', '#body']) {
         $(el).addEventListener('input', () => {
           dirty = true;
           sync();
