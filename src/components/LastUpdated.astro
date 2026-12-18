@@ -1,0 +1,32 @@
+---
+import { execFileSync } from 'node:child_process';
+import { statSync } from 'node:fs';
+
+// 使用内容提交时间，不把每次构建或检出当成更新。开发时也计入未提交的改动。
+const paths = ['src/pages/index.astro', 'src/data', 'src/content', 'src/components/Projects.astro'];
+const git = (...args: string[]) => execFileSync('git', [...args, '--', ...paths], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+let updated = 0;
+try {
+  updated = Number(git('log', '-1', '--format=%ct').trim()) * 1000;
+  if (import.meta.env.DEV) {
+    for (const file of git('ls-files', '-z', '-m', '-o', '--exclude-standard').split('\0').filter(Boolean)) {
+      updated = Math.max(updated, statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0);
+    }
+  }
+} catch { /* 无 Git 的部署环境使用部署平台提供的提交日期。 */ }
+if (!updated) updated = Date.parse(process.env.VERCEL_GIT_COMMIT_DATE ?? '');
+const date = updated ? new Date(updated) : null;
+const display = date?.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+---
+{date && <span class="meta">最后更新：<time id="updated" datetime={date.toISOString()} title={display}>{display}</time></span>}
+<script>
+  const time = document.querySelector<HTMLTimeElement>('#updated');
+  if (time) {
+    const refresh = () => {
+      const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(time.dateTime)) / 60000));
+      time.textContent = minutes < 1 ? '刚刚' : minutes < 60 ? `${minutes} 分钟前` : minutes < 1440 ? `${Math.floor(minutes / 60)} 小时前` : `${Math.floor(minutes / 1440)} 天前`;
+    };
+    refresh();
+    window.setInterval(refresh, 60000);
+  }
+</script>

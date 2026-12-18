@@ -11,15 +11,16 @@ interface Props {
   kind: Kind;
 }
 const { post, newer, older, kind } = Astro.props;
-const { path, label } = sections[kind];
+const { path } = sections[kind];
+const listUrl = post.data.category === 'study' ? `${path}#study` : path;
 const { title, date, lockReason } = post.data;
 const locked = !post.data.public;
 const { Content } = await render(post);
 const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').slice(0, 80);
 ---
 
-<BlogBase kind={kind} title={title} description={excerpt} back>
-  <article>
+<BlogBase kind={kind} title={title} description={excerpt} back={listUrl}>
+  <article class:list={{ poem: kind === 'poetry' }}>
     <h1>{title}</h1>
     <p class="meta">{formatDate(date)}</p>
     {
@@ -40,8 +41,27 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
     {newer ? <a href={`${path}${newer.id}/`}><span class="meta">较新</span>{newer.data.title}</a> : <span />}
     {older && <a class="older" href={`${path}${older.id}/`}><span class="meta">较早</span>{older.data.title}</a>}
   </nav>
-  <a class="back" href={path}>← 返回列表</a>
+  <a class="back" href={listUrl}>← 返回列表</a>
 </BlogBase>
+
+<script>
+  const stanzas = document.querySelectorAll('.poem .body:not(.locked) > p');
+  if (stanzas.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      let delay = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.animate([
+          { opacity: 0, transform: 'translateY(4px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: 480, delay, easing: 'ease-out', fill: 'backwards' });
+        delay = Math.min(delay + 100, 500);
+      }
+    });
+    stanzas.forEach(stanza => observer.observe(stanza));
+  }
+</script>
 
 <style>
   h1 {
@@ -55,6 +75,20 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
   /* 原文靠换行断句，所以段内换行也要保留 */
   .body :global(p) { white-space: pre-line; }
   .body :global(p + p) { margin-top: 1.9em; }
+  .poem { max-width: 29rem; margin: 0 auto; }
+  .poem > h1 { font: 600 clamp(26px, 4vw, 30px)/1.55 var(--verse); letter-spacing: .09em; }
+  .poem .meta { margin-top: 12px; font-size: 12px; letter-spacing: .1em; }
+  .poem .body:not(.locked) { margin-top: clamp(48px, 9vw, 76px); font: 17px/2.15 var(--verse); letter-spacing: .05em; overflow-wrap: anywhere; }
+  /* Markdown 的 # 是诗中分节，不能盖过页面上的诗名。 */
+  .poem .body :global(:is(h1, h2, h3, h4, h5, h6)) {
+    margin: 3.6em 0 1.35em;
+    font: 600 18px/1.75 var(--verse);
+    letter-spacing: .06em;
+    color: #444;
+    text-wrap: balance;
+  }
+  .poem .body :global(:is(h1, h2, h3, h4, h5, h6):first-child) { margin-top: 0; }
+  .poem .body :global(p + p) { margin-top: 2.4em; }
   .locked { color: #999; }
   .reason { white-space: pre-line; }
 

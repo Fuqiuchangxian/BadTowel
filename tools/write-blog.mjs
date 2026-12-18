@@ -30,8 +30,8 @@ const names = async (kind) => (await readdir(dirOf(kind))).filter((f) => f.endsW
 async function listPosts(kind) {
   const posts = await Promise.all(
     (await names(kind)).map(async (f) => {
-      const { title, date, public: pub } = parsePost(await readFile(path.join(dirOf(kind), f), 'utf8'));
-      return { id: f.slice(0, -3), title, date, public: pub };
+      const { title, date, public: pub, category = 'essay' } = parsePost(await readFile(path.join(dirOf(kind), f), 'utf8'));
+      return { id: f.slice(0, -3), title, date, public: pub, category };
     }),
   );
   return sortPosts(posts);
@@ -115,6 +115,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const openBrowser = () => {
+  if (process.argv.includes('--no-open')) return;
   const cmd = process.platform === 'win32' ? `start "" ${ORIGIN}` : process.platform === 'darwin' ? `open ${ORIGIN}` : `xdg-open ${ORIGIN}`;
   exec(cmd);
 };

@@ -1,0 +1,77 @@
+---
+// 独立导航页。
+import '../styles/global.css';
+import Mark from '../components/Mark.astro';
+
+const sites = [
+  { icon: 'chat', name: '博客', desc: '随想与手记', href: '/blog/' },
+  { icon: 'feather', name: '诗歌', desc: '写下来的诗', href: '/poetry/' },
+  { icon: 'user', name: 'Profile', desc: '个人主页', href: '/' },
+  { icon: 'book', name: '涉川', desc: '面经分享站 ↗', href: 'https://shechuan.site/' },
+] as const;
+const description = 'BadTowel：博客、诗歌、个人主页与涉川面经分享站。';
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base target="_blank" />
+    <title>导航 · BadTowel</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="毛巾坏 · 随想、手记与诗歌" href="/rss.xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="BadTowel" />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/"><img class="logo" src="/marks/wave.svg" width="24" height="24" alt="" />BadTowel</a>
+      <span class="meta">毛巾坏</span>
+    </header>
+    <main>
+      <h1>BadTowel</h1>
+      <p class="muted lead">几个放在一起的小站。</p>
+      <ul class="sites">
+        {
+          sites.map((s) => (
+            <li>
+              <a href={s.href}>
+                <span class="name"><Mark name={s.icon} />{s.name}</span>
+                <span class="desc">{s.desc}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+    <footer class="end">© {new Date().getFullYear()} BadTowel</footer>
+  </body>
+</html>
+
+<style>
+  .brand { display: inline-flex; align-items: center; gap: 0.8em; }
+  h1 { font-size: 24px; line-height: 1.5; letter-spacing: 0.04em; }
+  .lead { margin-top: 4px; }
+  .sites { list-style: none; padding: 0; margin: 56px 0 0; }
+  .sites a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 24px;
+    padding: 10px 0;
+  }
+  .sites a:hover { text-decoration: none; }
+  .name { display: inline-flex; align-items: center; gap: 0.7em; min-width: 7em; }
+  .sites a:hover .name { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+  .desc { text-align: right; color: var(--gray); font-size: 14px; }
+  @media (max-width: 600px) {
+    .sites a { grid-template-columns: 1fr; row-gap: 0; padding: 12px 0; }
+    .desc { text-align: left; padding-left: 1.7em; font-size: 13px; }
+  }
+</style>

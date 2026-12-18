@@ -4,10 +4,13 @@ import { getPosts } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getPosts('blog');
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  return ['essay', 'study'].flatMap(category => {
+    const group = posts.filter(post => post.data.category === category);
+    return group.map((post, i) => ({
+      params: { slug: post.id },
+      props: { post, newer: group[i - 1], older: group[i + 1] },
+    }));
+  });
 }
 
 const { post, newer, older } = Astro.props;

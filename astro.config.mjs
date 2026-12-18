@@ -6,6 +6,7 @@ export default defineConfig({
   site: process.env.SITE_URL || undefined,
   // 全站仍是静态页面；只有 /api/write（写博客接口）在 Vercel 上作为函数运行
   output: 'static',
+  redirects: { '/profile': '/' },
   adapter: vercel(),
   trailingSlash: 'ignore',
 });

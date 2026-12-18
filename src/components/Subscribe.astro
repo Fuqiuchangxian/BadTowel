@@ -1,0 +1,38 @@
+<details class="subscribe">
+  <summary>RSS 订阅</summary>
+  <p>把这个地址添加到 RSS 阅读器，即可订阅公开的随想、手记和诗歌。</p>
+  <div>
+    <a class="u" href="/rss.xml">/rss.xml</a>
+    <button type="button" aria-live="polite" hidden>复制地址</button>
+  </div>
+</details>
+
+<script>
+  const feed = document.querySelector<HTMLAnchorElement>('.subscribe a')!;
+  const button = document.querySelector<HTMLButtonElement>('.subscribe button')!;
+  feed.textContent = feed.href;
+  button.hidden = false;
+  let reset: number;
+  button.onclick = async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(feed.href);
+      button.textContent = '已复制 ✓';
+    } catch {
+      window.getSelection()?.selectAllChildren(feed);
+      button.textContent = '请手动复制';
+    }
+    reset = window.setTimeout(() => { button.textContent = '复制地址'; }, 2000);
+  };
+</script>
+
+<style>
+  .subscribe { flex: 1; min-width: 0; }
+  summary { cursor: pointer; list-style: none; width: fit-content; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, .subscribe[open], button:hover { color: var(--ink); }
+  p { margin: 10px 0 4px; color: #666; }
+  div { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; }
+  a { overflow-wrap: anywhere; }
+  button { font: inherit; color: #666; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+</style>

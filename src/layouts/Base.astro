@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import Mark from '../components/Mark.astro';
+import CopyCode from '../components/CopyCode.astro';
+import Subscribe from '../components/Subscribe.astro';
 import { nav, profile, privacyNote } from '../data/site';
 
 interface Props {
@@ -17,11 +18,13 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <base target="_blank" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="毛巾坏 · 随想、手记与诗歌" href="/rss.xml" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
@@ -31,11 +34,11 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   <body>
     <header class="top">
       <span class="brand">
-        <a class="logo" href="/" aria-label="BadTowel 导航"><Mark name="towel" size={18} /></a>
-        <a href="/profile">{profile.lab}</a><span class="sep">/</span><span class="muted">Profile</span>
+        <a href="/"><img class="logo" src="/marks/wave.svg" width="24" height="24" alt="" />{profile.lab}</a>
       </span>
       <nav class="nav" aria-label="主导航">
-        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        {title && nav.map((n) => <a href={`/${n.href}`}>{n.label}</a>)}
+        <a class="directory" href="/nav/">导航 <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <main>
@@ -43,23 +46,25 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
     </main>
     <footer class="end">
       <nav class="sites" aria-label="站点">
-        <a href="/">BadTowel</a><a href="/blog/">博客</a><a href="/poetry/">诗歌</a>
+        <a href="/nav/">导航</a>
+        <Subscribe />
       </nav>
       <p class="privacy">{privacyNote}</p>
-      <p>© {new Date().getFullYear()} {profile.nameZh} · 古法手搓，AI 协作</p>
+      <p>© {new Date().getFullYear()} {profile.nameZh}</p>
     </footer>
+    <CopyCode />
   </body>
 </html>
 
 <style>
   .brand { display: inline-flex; align-items: center; white-space: nowrap; }
-  .logo { margin-right: 0.8em; display: inline-flex; }
+  .brand a { display: inline-flex; align-items: center; gap: 0.7em; }
+  .directory { color: var(--ink); white-space: nowrap; }
   .nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.2em; color: var(--gray); }
   .nav a:hover { color: var(--ink); }
   @media (max-width: 600px) {
-    .top { flex-direction: column; align-items: flex-start; gap: 6px; }
-    .nav { justify-content: flex-start; gap: 0 1.4em; }
+    .nav a:not(.directory) { display: none; }
   }
-  .sites { display: flex; gap: 0 1.4em; margin-bottom: 16px; }
+  .sites { display: flex; align-items: flex-start; gap: 0 1.4em; margin-bottom: 16px; }
   .privacy { margin-bottom: 12px; line-height: 1.7; }
 </style>

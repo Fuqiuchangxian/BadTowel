@@ -17,6 +17,7 @@ export function parsePost(text) {
 /** 未公开的文章正文也写进文件，但博客页面不会渲染它 */
 export function serializePost(p) {
   let fm = `title: ${JSON.stringify(p.title)}\ndate: ${JSON.stringify(p.date)}\n`;
+  if (p.category === 'study') fm += 'category: "study"\n';
   if (!p.public) fm += `public: false\nlockReason: ${JSON.stringify(p.lockReason)}\n`;
   return `---\n${fm}---\n\n${p.body}\n`;
 }
@@ -26,6 +27,7 @@ export function cleanPost(input) {
   const p = {
     title: String(input.title ?? '').trim(),
     date: String(input.date ?? ''),
+    category: input.category === 'study' ? 'study' : 'essay',
     public: input.public !== false,
     lockReason: String(input.lockReason ?? '').trim(),
     body: String(input.body ?? '').replace(/\r\n/g, '\n').trim(),

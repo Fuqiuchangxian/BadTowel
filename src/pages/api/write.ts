@@ -82,8 +82,8 @@ export const GET: APIRoute = async ({ request, url }) => {
       return file ? json({ id, ...parsePost(file.text) }) : json({ error: '找不到这篇文章' }, 404);
     }
     const posts = files.map((f) => {
-      const { title, date, public: pub } = parsePost(f.text);
-      return { id: f.name.slice(0, -3), title, date, public: pub };
+      const { title, date, public: pub, category = 'essay' } = parsePost(f.text);
+      return { id: f.name.slice(0, -3), title, date, public: pub, category };
     });
     return json(sortPosts(posts));
   } catch (e) {

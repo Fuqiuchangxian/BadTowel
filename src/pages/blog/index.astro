@@ -4,8 +4,73 @@ import PostList from '../../components/PostList.astro';
 import { getPosts } from '../../lib/blog';
 
 const posts = await getPosts('blog');
+const groups = [
+  { id: 'essay', name: '随想', intro: '生活、情绪，和一些想到哪儿写到哪儿的事。' },
+  { id: 'study', name: '手记', intro: '技术、产品、商业与营销，边学边记。' },
+].map(group => ({ ...group, posts: posts.filter(post => post.data.category === group.id) }));
 ---
 
 <BlogBase kind="blog">
-  <PostList posts={posts} kind="blog" />
+  <div role="tablist" aria-label="博客栏目" hidden>
+    {groups.map(group => (
+      <button type="button" role="tab" id={`tab-${group.id}`} aria-controls={`panel-${group.id}`} data-category={group.id}>
+        {group.name}<span class="meta">{group.posts.length}</span>
+      </button>
+    ))}
+  </div>
+  {groups.map(group => (
+    <section id={`panel-${group.id}`} role="tabpanel" aria-labelledby={`tab-${group.id}`} tabindex="0">
+      <noscript><h2>{group.name}</h2></noscript>
+      <p>{group.intro}</p>
+      <PostList posts={group.posts} kind="blog" />
+    </section>
+  ))}
 </BlogBase>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[role=tablist]')!;
+  const tabs = Array.from(bar.querySelectorAll('button'));
+  function select(tab: HTMLButtonElement) {
+    for (const item of tabs) {
+      const active = tab === item;
+      item.tabIndex = active ? 0 : -1;
+      item.setAttribute('aria-selected', String(active));
+      document.getElementById(item.getAttribute('aria-controls')!)!.hidden = !active;
+    }
+  }
+  function sync() {
+    select(tabs.find(tab => tab.dataset.category === location.hash.slice(1)) ?? tabs[0]);
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => {
+      select(tab);
+      history.replaceState(null, '', `#${tab.dataset.category}`);
+    };
+    tab.onkeydown = event => {
+      const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      target.focus();
+      target.click();
+    };
+  });
+  sync();
+  bar.hidden = false;
+  addEventListener('hashchange', sync);
+</script>
+
+<style>
+  [role=tablist] { border-bottom: 1px solid var(--line); }
+  button { position: relative; border: 0; cursor: pointer; padding: 8px 0 12px; margin-right: 32px; background: none; font: inherit; color: #666; }
+  button span { margin-left: 8px; font-size: 12px; }
+  button[aria-selected=true] { color: var(--ink); font-weight: 600; }
+  button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: #111; transform: scaleX(0); }
+  button[aria-selected=true]::after { transform: scaleX(1); }
+  section p { color: #666; font-size: 14px; margin: 18px 0 36px; }
+  @media (prefers-reduced-motion: no-preference) {
+    button::after { transition: transform .22s ease; }
+    section { animation: appear .24s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+  }
+</style>

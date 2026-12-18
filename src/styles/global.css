@@ -1,6 +1,7 @@
 /* 全站共用的极简样式：白底黑字，只有字。主站与博客都从这里起步。 */
 :root {
   --ink: #000;
+  --highlight: #214f87;
   --gray: #999;
   --faint: #ccc;
   --line: #eee;
@@ -31,8 +32,33 @@ a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decorat
 ::selection { background: #000; color: #fff; }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
 h1, h2, h3, h4 { font-weight: 600; }
+/* 只标记正文重点，跨行时每一行各自收边。 */
+article :is(p, li, blockquote) :is(strong, b):not(button *),
+article .body > strong {
+  background: var(--highlight);
+  color: #fff;
+  font-weight: 500;
+  padding: .06em .22em;
+  border-radius: .16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 img, iframe { display: block; max-width: 100%; }
 :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  main { animation: page-in .36s ease-out; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+  a, button { transition: color .18s, background-color .18s, text-decoration-color .18s; }
+  .logo, .directory span, .sites .name, .list .title { transition: transform .24s ease-out; }
+  .directory span { display: inline-block; }
+  @media (hover: hover) {
+    a:hover .logo { transform: rotate(-8deg); }
+    .directory:hover span { transform: translate(2px,-2px); }
+    .sites a:hover .name, .list .title:hover { transform: translateX(4px); }
+  }
+}
 
 /* 页头 / 页脚 */
 .top {

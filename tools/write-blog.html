@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>写博客 · 毛巾坏</title>
+    <title>写作 · 毛巾坏</title>
     <style>
       *, *::before, *::after { box-sizing: border-box; }
       body {
@@ -30,6 +30,11 @@
       .top .sep { margin: 0 0.6em; color: #999; }
 
       #mode { margin-bottom: 12px; }
+      #channels { display: flex; gap: 28px; border-bottom: 1px solid #eee; margin-bottom: 32px; }
+      #channels button { padding: 6px 0; color: #666; border-bottom: 2px solid transparent; }
+      #channels button[aria-pressed=true] { color: #111; border-color: currentColor; }
+      #category { border: 0; background: white; font: inherit; font-size: 14px; }
+      .verse #body, .verse #title { font-family: 'Songti SC', STSong, SimSun, serif; line-height: 2.1; }
       #title {
         width: 100%;
         border: 0;
@@ -110,7 +115,7 @@
   </head>
   <body>
     <header class="top">
-      <span>毛巾坏<span class="sep">/</span><span id="where">写博客</span></span>
+      <span>毛巾坏<span class="sep">/</span>写作</span>
       <button id="new" type="button" class="meta" hidden>+ 新文章</button>
     </header>
 
@@ -121,10 +126,19 @@
     <p id="login-msg" class="meta"></p>
 
     <main id="editor" hidden>
+    <nav id="channels" aria-label="写作栏目">
+      <button type="button" data-mode="essay">随想</button>
+      <button type="button" data-mode="study">手记</button>
+      <button type="button" data-mode="poetry">诗歌</button>
+    </nav>
     <p id="mode" class="meta">新文章</p>
     <input id="title" placeholder="标题" autocomplete="off" />
     <div class="row">
       <input id="date" type="date" />
+      <select id="category" aria-label="调整博客栏目" hidden>
+        <option value="essay">随想</option>
+        <option value="study">手记</option>
+      </select>
       <label class="meta"><input id="private" type="checkbox" />未公开</label>
       <input id="reason" placeholder="不公开的理由（会显示给读者）" hidden />
     </div>
@@ -146,30 +160,32 @@
 
     <script>
       const $ = (s) => document.querySelector(s);
-      // 同一个页面写两个栏目：/write 是博客，/write/poetry 是诗歌（本地工具里是 / 和 /poetry）
-      const KIND = location.pathname.includes('poetry') ? 'poetry' : 'blog';
-      const DRAFT_KEY = KIND === 'poetry' ? 'draft:poetry:new' : 'draft:new';
-      if (KIND === 'poetry') {
-        document.title = '写诗 · 毛巾坏';
-        $('#where').textContent = '写诗';
-        $('#new').textContent = '+ 新诗';
-        $('#old-h').textContent = '以前的诗 · 点击修改';
-        $('#body').placeholder = '正文。换行会原样保留，空一行就是新的一节。';
+      const names = { essay: '随想', study: '手记', poetry: '诗歌' };
+      const draftKeys = { essay: 'draft:new', study: 'draft:study:new', poetry: 'draft:poetry:new' };
+      const channels = [...document.querySelectorAll('#channels button')];
+      const hash = location.hash.slice(1);
+      let mode = Object.hasOwn(names, hash) ? hash : location.pathname.includes('poetry') ? 'poetry' : 'essay';
+      const kind = () => mode === 'poetry' ? 'poetry' : 'blog';
+      // 旧版两类博客共用草稿槽，保留已有手记。
+      const previous = localStorage.getItem(draftKeys.essay);
+      if (previous && JSON.parse(previous).category === 'study' && !localStorage.getItem(draftKeys.study)) {
+        localStorage.setItem(draftKeys.study, previous);
+        localStorage.removeItem(draftKeys.essay);
       }
-      const NOUN = KIND === 'poetry' ? '诗' : '文章';
+      let requestId = 0;
       const PW_KEY = 'write:pw';
       let current = null; // 正在编辑的文章编号；null 表示新文章
       let dirty = false;
 
       // 线上版要带密码，本地版（tools/write-blog.mjs）不校验密码
       async function api(query = '', body) {
-        const res = await fetch(`/api/write?c=${KIND}` + query.replace('?', '&'), {
+        const res = await fetch(`/api/write?c=${kind()}` + query.replace('?', '&'), {
           method: body ? 'POST' : 'GET',
           headers: {
             Authorization: 'Bearer ' + (localStorage.getItem(PW_KEY) || ''),
             ...(body && { 'Content-Type': 'application/json' }),
           },
-          body: body && JSON.stringify({ ...body, kind: KIND }),
+          body: body && JSON.stringify({ ...body, kind: kind() }),
         });
         const data = await res.json().catch(() => ({ error: `服务器出错（${res.status}）` }));
         if (res.status === 401) {
@@ -199,6 +215,7 @@
           id: current,
           title: $('#title').value,
           date: $('#date').value,
+          category: $('#category').value,
           public: !$('#private').checked,
           lockReason: $('#reason').value,
           body: $('#body').value,
@@ -208,6 +225,8 @@
       function fill(p) {
         $('#title').value = p.title || '';
         $('#date').value = p.date || today();
+        $('#category').value = mode === 'poetry' ? 'essay' : p.category || mode;
+        $('#category').hidden = !current || mode === 'poetry';
         $('#private').checked = p.public === false;
         $('#reason').value = p.lockReason || '';
         $('#body').value = p.body || '';
@@ -220,7 +239,7 @@
         $('#reason').hidden = !priv;
         $('#private-hint').hidden = !priv;
         $('#count').textContent = `${$('#body').value.replace(/\s/g, '').length} 字`;
-        $('#mode').textContent = current ? `正在修改 · ${current}` : `新${NOUN}`;
+        $('#mode').textContent = current ? `正在修改 · ${current}` : `新${names[mode]} · 草稿自动保存在此浏览器`;
         const body = $('#body');
         body.style.height = 'auto';
         body.style.height = body.scrollHeight + 'px';
@@ -230,9 +249,11 @@
       const leaveOk = () => !dirty || confirm('当前内容还没发布，确定要离开吗？');
 
       async function loadList() {
+        const id = ++requestId;
         const posts = await api();
+        if (id !== requestId) return;
         $('#list').replaceChildren(
-          ...posts.map((p) => {
+          ...posts.filter(p => mode === 'poetry' || (p.category || 'essay') === mode).map((p) => {
             const li = document.createElement('li');
             li.dataset.id = p.id;
             const b = document.createElement('button');
@@ -252,9 +273,11 @@
 
       async function openPost(id) {
         if (!leaveOk()) return;
+        const ticket = ++requestId;
         let p;
         try {
           p = await api(`?id=${id}`);
+          if (ticket !== requestId) return;
         } catch (e) {
           $('#status').className = 'err';
           $('#status').textContent = e.message;
@@ -267,11 +290,30 @@
       }
 
       function newPost() {
-        if (!leaveOk()) return;
+        if (current && !leaveOk()) return;
         current = null;
-        fill(JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'));
+        fill(JSON.parse(localStorage.getItem(draftKeys[mode]) || '{}'));
         dirty = false;
       }
+
+      function showChannel() {
+        document.title = `写${names[mode]} · 毛巾坏`;
+        $('#new').textContent = `+ 新${names[mode]}`;
+        $('#old-h').textContent = `以前的${names[mode]} · 点击修改`;
+        $('#editor').classList.toggle('verse', mode === 'poetry');
+        $('#body').placeholder = mode === 'poetry' ? '换行分诗行，空一行另起一节。' : '正文。换行会原样保留，空一行就是新段落。';
+        channels.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      }
+      for (const button of channels) button.onclick = async () => {
+        if (mode === button.dataset.mode || (current && !leaveOk())) return;
+        mode = button.dataset.mode;
+        history.replaceState(null, '', `#${mode}`);
+        current = null;
+        $('#list').replaceChildren();
+        showChannel();
+        newPost();
+        try { await loadList(); } catch (e) { $('#status').textContent = e.message; }
+      };
 
       async function publish() {
         const p = read();
@@ -280,15 +322,21 @@
           $('#status').textContent = '标题和正文都要写哦。';
           return;
         }
-        if (!confirm(`发布《${p.title.trim()}》到网站？`)) return;
+        const target = mode === 'poetry' ? mode : p.category;
+        if (!confirm(`将《${p.title.trim()}》发布到「${names[target]}」？这会提交并推送到 GitHub。`)) return;
         const btn = $('#publish');
-        btn.disabled = true;
+        const controls = [...document.querySelectorAll('#editor button, #editor input, #editor textarea, #editor select, #new')];
+        controls.forEach(el => el.disabled = true);
         btn.textContent = '发布中…';
         $('#status').className = '';
         $('#status').textContent = '正在保存到 GitHub……';
         try {
           const data = await api('', p);
-          if (!current) localStorage.removeItem(DRAFT_KEY);
+          if (!current) localStorage.removeItem(draftKeys[mode]);
+          mode = target;
+          history.replaceState(null, '', `#${mode}`);
+          showChannel();
+          $('#category').hidden = mode === 'poetry';
           current = data.id;
           dirty = false;
           const a = document.createElement('a');
@@ -301,17 +349,17 @@
           $('#status').className = 'err';
           $('#status').textContent = e.message;
         } finally {
-          btn.disabled = false;
+          controls.forEach(el => el.disabled = false);
           btn.textContent = '发布';
         }
       }
 
-      for (const el of ['#title', '#date', '#private', '#reason', '#body']) {
+      for (const el of ['#title', '#date', '#category', '#private', '#reason', '#body']) {
         $(el).addEventListener('input', () => {
           dirty = true;
           sync();
           // 新文章边写边存到浏览器里，关掉页面也不会丢
-          if (!current) localStorage.setItem(DRAFT_KEY, JSON.stringify(read()));
+          if (!current) localStorage.setItem(draftKeys[mode], JSON.stringify(read()));
         });
       }
       $('#new').onclick = newPost;
@@ -343,7 +391,8 @@
         enter();
       };
 
-      fill(JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'));
+      showChannel();
+      newPost();
       enter();
     </script>
   </body>

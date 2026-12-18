@@ -1,0 +1,32 @@
+<script>
+  for (const code of document.querySelectorAll<HTMLElement>('main pre > code')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = '复制';
+    button.setAttribute('aria-live', 'polite');
+    code.parentElement!.before(button);
+    let timer: number;
+    button.onclick = async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = '已复制 ✓';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        button.textContent = '请手动复制';
+      }
+      timer = window.setTimeout(() => { button.textContent = '复制'; }, 2000);
+    };
+  }
+</script>
+
+<style is:global>
+  .copy-code { display: block; margin: 12px 0 0 auto; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; background: white; color: #555; font: inherit; font-size: 13px; cursor: pointer; }
+  .copy-code:hover { background: #111; color: white; }
+  main .copy-code + pre { margin-top: 6px; }
+</style>

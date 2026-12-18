@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 export type Kind = 'blog' | 'poetry';
 
 // 按日期从新到旧；同一天的，文件名大的在前。
-export async function getPosts(kind: Kind = 'blog') {
+export async function getPosts<K extends Kind>(kind: K) {
   const posts = await getCollection(kind);
   return posts.sort((a, b) => b.data.date.localeCompare(a.data.date) || b.id.localeCompare(a.id));
 }

@@ -11,7 +11,10 @@ const schema = z.object({
   lockReason: z.string().default(''),
 });
 
-const blog = defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/blog' }), schema });
+const blog = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  schema: schema.extend({ category: z.enum(['essay', 'study']).default('essay') }),
+});
 // 诗歌：src/content/poetry/*.md，格式和博客完全一样，文件名 001.md → /poetry/001
 const poetry = defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/poetry' }), schema });
 

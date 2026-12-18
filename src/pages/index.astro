@@ -1,88 +1,103 @@
 ---
-// 导航页（badtowel.com）：把几个站放在一起，只有一列字。
-import '../styles/global.css';
-import Mark from '../components/Mark.astro';
-
-const sites = [
-  { icon: 'chat', name: '博客', desc: '关于生活、情绪和当下', href: '/blog/' },
-  { icon: 'feather', name: '诗歌', desc: '写下来的诗', href: '/poetry/' },
-  { icon: 'book', name: '知识库', desc: '飞书 ↗', href: 'https://my.feishu.cn/wiki/PIB2wK1pRiDzHDk0yA6cf7ovnzd', external: true },
-] as const;
-// 个人主页放在列表最后，不抢眼
-const profile = { icon: 'user', name: 'Profile', desc: '个人主页', href: '/profile' } as const;
-const description = 'BadTowel：个人主页、博客、诗歌与知识库的入口。';
-const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+import Base from '../layouts/Base.astro';
+import LastUpdated from '../components/LastUpdated.astro';
+import Projects from '../components/Projects.astro';
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BadTowel</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="BadTowel" />
-    <meta property="og:description" content={description} />
-  </head>
-  <body>
-    <header class="top">
-      <span class="brand"><Mark name="towel" size={18} />BadTowel</span>
-      <span class="meta">毛巾坏</span>
-    </header>
-    <main>
-      <h1>BadTowel</h1>
-      <p class="muted lead">几个放在一起的小站。</p>
-      <ul class="sites">
-        {
-          sites.map((s) => (
-            <li>
-              <a href={s.href} {...('external' in s ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                <span class="name"><Mark name={s.icon} />{s.name}</span>
-                <span class="desc">{s.desc}</span>
-              </a>
-            </li>
-          ))
-        }
-        <li class="quiet">
-          <a href={profile.href}>
-            <span class="name"><Mark name={profile.icon} />{profile.name}</span>
-            <span class="desc">{profile.desc}</span>
-          </a>
-        </li>
+<Base>
+  <article>
+    <h1>About me</h1>
+    <LastUpdated />
+
+    <section id="about">
+      <h2>名字？</h2>
+      <p>马均昊 - mjh - 毛巾坏 / 坏毛巾 - badTowel</p>
+      <p>有些地方我也叫南极磷虾王（因为如果选择现在重开大概率会重生成数量最多的南极磷虾而非印度人，然后被鲸鱼吃掉，又<strong>重生成南极磷虾，就这样，生生世世南极磷虾</strong>。加一个王字显得高贵一点，高贵地被吃掉。）</p>
+      <p><del>其实均昊这个名字是我妈和我姑在我出生时很喜欢看偶像剧的产物（参见台偶《王子变青蛙》角色单均昊。）</del></p>
+    </section>
+
+    <section id="experience">
+      <h2>经历？</h2>
+      <p>专业全名叫<strong>广告学（计算广告双学士学位复合型人才培养项目）</strong>，三年要修完 200 学分所以常态化力竭，但也能一边无力一边充满力气地干活。当前大三。</p>
+      <p>之前实习经历：</p>
+      <ul>
+        <li>25 年中在营销研究媒体 socialbeta 做内容运营的实习。</li>
+        <li>26 年初在<del>前 BAT 成员</del><strong>百度 MEG 用增中台</strong>做效果投放产品的 pm，从广告主一侧做司内自用的投放平台及其 AI 化改造。</li>
+        <li>26 年中在<strong>蓝色光标-数据平台组</strong>做类似 FDE 的工作，基于内部 Runtime 平台做 Agent &amp; Skills 交付。</li>
       </ul>
-    </main>
-    <footer class="end">© {new Date().getFullYear()} BadTowel</footer>
-  </body>
-</html>
+      <p>现在在阶跃 to B 终端生态做一些略显杂乱但好玩且广泛的产品工作。（关于具体我下周工作要做啥仍未可知，但就这样懵懵地继续上班吧，一年的实习着实让我变得略显佛系。）</p>
+      <p>泛 VOCALOID 创作者，不温不火地做了很多年。</p>
+      <p>大二和老师做过脑电相关研究发了 IAMCR。虽然至今对 EEG 只能算是浅尝辄止，但如果你需要我来帮忙打脑电膏我还是很乐意的。</p>
+      <p>青海人，<strong>史诗级别喜欢吃酸辣里脊和炕锅</strong>。</p>
+    </section>
+
+    <section id="communication">
+      <h2>偏好的沟通方式？</h2>
+      <p>更希望讲一件事的时候能精准地提供上下文，以<strong>人类容易理解</strong>的方式简短且准确地告诉我背景与目的。</p>
+      <p>比较小众的偏好是尽可能正确使用的地得（<del>其实不正确使用也没什么 只能算我个人的小小偏好吧</del>）</p>
+      <p>其他的暂时没想到嘿嘿。</p>
+      <p>二编：还有比较小众的偏好是尽可能正确使用再/在。</p>
+    </section>
+
+    <section id="likes">
+      <h2>喜欢的事情？</h2>
+      <ul>
+        <li><strong>超级喜欢看别人博客的一个人</strong>，如果你有自己手敲的博客欢迎 share 给我🥹。（个人 profile 和<a class="u" href="/blog/">博客站</a>迭代中。但我要分享我男神的博客站 <a class="u" href="https://kevinz.cn/blog/">https://kevinz.cn/blog/</a>，每当我无聊都会掏出品味一番）</li>
+        <li>喜欢吃，喜欢睡觉。在保证睡眠的情况下工作效率会超大幅加成。</li>
+        <li>喜欢吃冰（欢迎约我一起去吃冰品）。</li>
+        <li>小小微醺，我喜欢这个，有好喝的 bar 请推荐！</li>
+        <li>刷资讯，从各种资讯中拿到未来可能会有用的片段。（嗯...就和广告推荐一样，predict 一个未来可能会用到的 chunk。）</li>
+        <li>听音乐（蔡依林、苏打绿、泛ボカロ相关......）（偶尔听些数摇和爵士但只是偶尔）</li>
+        <li>喜欢聊天，虽然是个硕大的社恐。</li>
+        <li>人生理想是养只猫（因为诸多原因一直没实现），还有存钱去南极。</li>
+      </ul>
+    </section>
+
+    <section id="skills">
+      <h2>技能 &amp; 喜欢的领域？</h2>
+      <ul>
+        <li>关注营销和广告。有相对扎实的 mkt 基础，喜欢搜集各类好玩的营销案例。会看一些社会学与传播学相关，主要也是从营销为出发点去扩展版图的。（这里推荐《现代性与自我认同》，虽然是艰涩难懂的社会学书籍，曾经压着性子零零散散研读了几页，受益匪浅。）</li>
+        <li>关注 AI。AI 领域层出不穷的名词啊…… 此前在蓝标积累和沉淀了很多 Agent、Harness 等架构方面的技能；<strong>来阶跃以后最近在沉下心学习了解模型底层的一些原理。</strong></li>
+        <li>产品相关。或许产品能力不算扎实但很喜欢做产品相关工作，<del>之前 neon 算命也在没有相关上下文的时候说我适合干产品</del>。（也想试试消费电子 GTM 相关，但貌似即将到来的秋招并不太会给我机会和时间去试试玩玩。）</li>
+        <li>有一定的基础的视觉设计能力，AI 盛行的当下仍然喜欢偶尔古法手搓之人。审美判断能力，能相对敏锐地知道什么东西不对劲。</li>
+        <li>三角猫功夫的音乐创作，虽然菜菜的但也收获了一些很温暖的听众朋友们。</li>
+        <li>程序化广告投放相关，有相对深入的理解。</li>
+      </ul>
+      <p>……</p>
+    </section>
+
+    <section id="contact">
+      <h2>联系我？</h2>
+      <p>喜欢聊天所以 feel free to reach out !</p>
+      <p>B 站：<a class="u" href="https://space.bilibili.com/450125093">听听我写的歌 ↗</a></p>
+      <p>Email：<a class="u" target="_self" href="mailto:lilunjinzhi@outlook.com">lilunjinzhi@outlook.com</a></p>
+      <p>微信：blue440315（顺带一提我喜欢凯撒。440315 是他被元老院二十三刀捅倒在庞培雕像脚下的日子）</p>
+    </section>
+
+    <section id="tools">
+      <Projects />
+    </section>
+
+    <section id="other">
+      <h2>其他</h2>
+      <p>杂七杂八扔一点</p>
+      <ul>
+        <li><a class="u" href="https://ui-sdk.dev/">https://ui-sdk.dev/</a></li>
+        <li><a class="u" href="https://my.feishu.cn/wiki/X3mBwy4ACix3bsk3qlEcvBGsnUX">Data Science: Machine Learning and Natural Language Processing ↗</a></li>
+      </ul>
+    </section>
+  </article>
+</Base>
 
 <style>
-  .brand { display: inline-flex; align-items: center; gap: 0.8em; }
-  h1 { font-size: 24px; line-height: 1.5; letter-spacing: 0.04em; }
-  .lead { margin-top: 4px; }
-  .sites { list-style: none; padding: 0; margin: 56px 0 0; }
-  .sites a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 24px;
-    padding: 10px 0;
-  }
-  .sites a:hover { text-decoration: none; }
-  .name { display: inline-flex; align-items: center; gap: 0.7em; min-width: 7em; }
-  .sites a:hover .name { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
-  .quiet { margin-top: 24px; }
-  .quiet .name, .quiet .desc { color: var(--gray); font-size: 14px; }
-  .quiet a:hover .name { color: var(--ink); }
-  .desc { text-align: right; color: var(--gray); font-size: 14px; }
-  @media (max-width: 600px) {
-    .sites a { grid-template-columns: 1fr; row-gap: 0; padding: 12px 0; }
-    .quiet { margin-top: 24px; }
-  .quiet .name, .quiet .desc { color: var(--gray); font-size: 14px; }
-  .quiet a:hover .name { color: var(--ink); }
-  .desc { text-align: left; padding-left: 1.7em; font-size: 13px; }
-  }
+  article { overflow-wrap: anywhere; }
+  h1 { font-size: 24px; letter-spacing: 0.04em; }
+  section { margin-top: 3em; scroll-margin-top: 2em; }
+  section + section { margin-top: 4em; }
+  h2 { font-size: 19px; margin-bottom: 1em; }
+  p, ul { margin: 1em 0 0; }
+  ul { padding-left: 1.25em; }
+  li + li { margin-top: 0.7em; }
+  li::marker { color: var(--gray); }
+  del { color: #666; }
 </style>
