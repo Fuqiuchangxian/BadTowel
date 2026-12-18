@@ -9,6 +9,11 @@ import Projects from '../components/Projects.astro';
     <h1>About me</h1>
     <LastUpdated />
 
+    <div class="aside">
+      <p>关于我的一些事情，以及<a href="/nav/" target="_blank" rel="noopener">一些不那么关于我的事情<span aria-hidden="true"> ↗</span></a>。</p>
+      <p>除了上班，我还会<span id="pastime" aria-live="off">写一些诗。</span></p>
+    </div>
+
     <section id="about">
       <h2>名字？</h2>
       <p>马均昊 - mjh - 毛巾坏 / 坏毛巾 - badTowel</p>
@@ -69,7 +74,6 @@ import Projects from '../components/Projects.astro';
     <section id="contact">
       <h2>联系我？</h2>
       <p>喜欢聊天所以 feel free to reach out !</p>
-      <p>B 站：<a class="u" href="https://space.bilibili.com/450125093">听听我写的歌 ↗</a></p>
       <p>Email：<a class="u" target="_self" href="mailto:lilunjinzhi@outlook.com">lilunjinzhi@outlook.com</a></p>
       <p>微信：blue440315（顺带一提我喜欢凯撒。440315 是他被元老院二十三刀捅倒在庞培雕像脚下的日子）</p>
     </section>
@@ -89,9 +93,62 @@ import Projects from '../components/Projects.astro';
   </article>
 </Base>
 
+<script>
+  const ending = document.querySelector<HTMLElement>('#pastime')!;
+  const lines = [ending.textContent!, '写一些歌。', '做一些小玩意。', '想一些不着边际的事情。', '研究一些奇奇怪怪的东西。', '吃冰。', '幻想有一天能去南极。', '在互联网上留下些碎屑。', '试图成为一只有尊严的南极磷虾。'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let length = lines[0].length;
+  let deleting = true;
+  let timer: number;
+  let visible = false;
+
+  function tick() {
+    length += deleting ? -1 : 1;
+    ending.textContent = lines[index].slice(0, length);
+    if (length === 0) {
+      index = (index + 1) % lines.length;
+      deleting = false;
+      timer = window.setTimeout(tick, 140);
+    } else if (length === lines[index].length) {
+      deleting = true;
+      timer = window.setTimeout(tick, 1400);
+    } else {
+      timer = window.setTimeout(tick, deleting ? 38 : 90);
+    }
+  }
+
+  function sync() {
+    clearTimeout(timer);
+    if (reduced.matches) {
+      ending.textContent = lines[index];
+      length = lines[index].length;
+      deleting = true;
+    } else if (visible && !document.hidden) {
+      timer = window.setTimeout(tick, length === lines[index].length ? 1400 : 90);
+    }
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(ending.parentElement!);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+</script>
+
 <style>
   article { overflow-wrap: anywhere; }
   h1 { font-size: 24px; letter-spacing: 0.04em; }
+  .aside { margin-top: 24px; }
+  .aside p { margin: 0; }
+  .aside a { color: var(--highlight); text-decoration: underline; text-decoration-color: #adc1d8; text-underline-offset: .28em; }
+  .aside a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  .aside p + p { margin-top: 6px; color: #666; font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #pastime::after { content: ''; border-right: 1px solid var(--highlight); margin-left: 2px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 55% { opacity: 0; } }
+  }
+  @media (max-width: 420px) { .aside p + p { min-height: 2lh; } }
   section { margin-top: 3em; scroll-margin-top: 2em; }
   section + section { margin-top: 4em; }
   h2 { font-size: 19px; margin-bottom: 1em; }

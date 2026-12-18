@@ -34,11 +34,17 @@ const projects = [
 </div>
 {projects.map(p => (
   <dialog id={p.id} aria-labelledby={`${p.id}-title`}>
+    <div class="heading">
+      <h3 id={`${p.id}-title`}>{p.title}</h3>
+      <form method="dialog" target="_self">
+        <button class="close" aria-label="关闭详情">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+    </div>
     <div class="sheet">
-      <div class="heading">
-        <h3 id={`${p.id}-title`}>{p.title}</h3>
-        <form method="dialog" target="_self"><button aria-label="关闭详情">×</button></form>
-      </div>
       <a class="u" href={`https://github.com/Fuqiuchangxian/dsh-${p.id}`}>GitHub ↗</a>
       <p>{p.description}</p>
       <img src={`/${p.id}.png`} width={p.width} height={p.height} loading="lazy" alt={p.alt} />
@@ -61,7 +67,8 @@ const projects = [
   new ResizeObserver(update).observe(rail);
   for (const card of rail.querySelectorAll('button')) {
     const modal = document.getElementById(card.getAttribute('aria-controls')!) as HTMLDialogElement;
-    card.onclick = () => { modal.showModal(); modal.scrollTop = 0; };
+    const sheet = modal.querySelector<HTMLElement>('.sheet')!;
+    card.onclick = () => { modal.showModal(); sheet.scrollTop = 0; };
     modal.onclick = event => { if (event.target === modal) modal.close(); };
   }
 </script>
@@ -78,10 +85,14 @@ const projects = [
   .card strong { margin-top: 18px; font-size: 17px; }
   .card span { color: #666; font-size: 13px; }
   .card .meta::after { content: '+'; float: right; }
-  dialog { width: min(34rem, 92vw); max-height: 85dvh; border: 0; padding: 0; border-radius: 14px; overscroll-behavior: contain; }
+  dialog { --inset: clamp(18px, 5vw, 32px); width: min(34rem, 92vw); max-height: 85dvh; border: 0; padding: 0; border-radius: 14px; overflow: hidden; }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog .heading { flex: none; margin: 0; padding: 14px 16px 14px var(--inset); gap: 12px; border-bottom: 1px solid var(--line); }
+  .heading .close { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; background: #f0f1f3; border-radius: 50%; color: #333; }
+  .close:hover, .close:focus-visible { background: #e0e3e7; color: #000; }
   dialog::backdrop { background: rgb(0 0 0 / .32); }
   :global(html:has(dialog[open])) { overflow: hidden; }
-  .sheet { padding: clamp(18px, 5vw, 32px); font-size: 15px; }
+  .sheet { overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--inset) var(--inset); font-size: 15px; }
   p { margin-top: 1em; }
   img { display: block; height: auto; margin: 1.5em auto; }
   pre { background: #f6f6f6; padding: 1em; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--mono); }
