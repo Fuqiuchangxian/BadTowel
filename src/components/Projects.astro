@@ -3,14 +3,12 @@ const projects = [
   {
     id: 'stepgo-quota', title: 'StepGo 0903 额度查询', summary: '在 DeepSeek Harness 里看剩余额度。',
     description: '每次查看 stepgo 额度都要手动打开终端输入 stepgo usage 或打开 mp 平台，很不方便。遂做了这个小插件。当前不支持查看 working 预算组额度。',
-    width: 352, height: 268, alt: 'StepGo 额度查询界面，账号和额度已遮盖',
     help: '只要本机能运行 stepgo usage，把下面这段话直接发给 DeepSeek Harness 里的 Agent，点一下权限确认就行：',
     prompt: '请帮我安装并启用这个 DeepSeek Harness 插件：https://github.com/Fuqiuchangxian/dsh-stepgo-quota\n使用 plugin_manager 的 install_bundle 直接安装，安装完成后告诉我是否已生效。',
   },
   {
     id: 'quick-ask', title: '顺手问', summary: '主线在忙，另开一个侧边会话。',
     description: '此前常用的 Harness 工具是 Claude Code 桌面版，有一个很喜欢的功能是侧边提问。但 DSH 似乎没有这个官方插件，搜寻一圈也没找到合心意的玩意，遂顺手让 AI 搓了一个。',
-    width: 344, height: 405, alt: '顺手问侧边会话，可接着当前对话问或开个新话题',
     help: '复制以下代码框内容给你的 DSH，即可一键安装。',
     prompt: '请直接用 plugin_manager 的 install_bundle 帮我安装并启用「顺手问」插件：https://github.com/Fuqiuchangxian/dsh-quick-ask',
   },
@@ -45,9 +43,8 @@ const projects = [
       </form>
     </div>
     <div class="sheet">
-      <a class="u" href={`https://github.com/Fuqiuchangxian/dsh-${p.id}`}>GitHub ↗</a>
+      <a class="u" href={`https://github.com/Fuqiuchangxian/dsh-${p.id}`} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <p>{p.description}</p>
-      <img src={`/${p.id}.png`} width={p.width} height={p.height} loading="lazy" alt={p.alt} />
       <p>{p.help}</p>
       <pre><code>{p.prompt}</code></pre>
     </div>
@@ -94,7 +91,6 @@ const projects = [
   :global(html:has(dialog[open])) { overflow: hidden; }
   .sheet { overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--inset) var(--inset); font-size: 15px; }
   p { margin-top: 1em; }
-  img { display: block; height: auto; margin: 1.5em auto; }
   pre { background: #f6f6f6; padding: 1em; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--mono); }
   @media (max-width: 520px) { .card { flex-basis: 86%; } }
   @media (prefers-reduced-motion: no-preference) {

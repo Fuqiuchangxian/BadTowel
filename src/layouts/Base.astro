@@ -18,12 +18,12 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <base target="_blank" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-wave.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=wave2" />
     <link rel="alternate" type="application/rss+xml" title="毛巾坏 · 随想、手记与诗歌" href="/rss.xml" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -38,7 +38,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
       </span>
       <nav class="nav" aria-label="主导航">
         {title && nav.map((n) => <a href={`/${n.href}`}>{n.label}</a>)}
-        <a class="directory" href="/nav/">导航 <span aria-hidden="true">↗</span></a>
+        <a class="directory" href="/nav/">导航 <span aria-hidden="true">→</span></a>
       </nav>
     </header>
     <main>

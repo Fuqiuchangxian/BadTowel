@@ -45,6 +45,13 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
 </BlogBase>
 
 <script>
+  // Markdown 正文中的绝对站内链接与相对链接一样，留在当前阅读页。
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('article .body a[href]')) {
+    if (!['http:', 'https:'].includes(link.protocol)) continue;
+    if (link.origin === location.origin || ['badtowel.com', 'www.badtowel.com'].includes(link.hostname)) continue;
+    link.target = '_blank';
+    link.relList.add('noopener', 'noreferrer');
+  }
   const stanzas = document.querySelectorAll('.poem .body:not(.locked) > p');
   if (stanzas.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const observer = new IntersectionObserver(entries => {

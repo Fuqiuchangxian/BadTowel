@@ -93,6 +93,10 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url, ORIGIN);
+    if (req.method === 'GET' && (url.pathname === '/favicon.svg' || url.pathname === '/favicon-wave.png')) {
+      const type = url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
+      return send(res, 200, await readFile(path.join(ROOT, 'public', url.pathname)), type);
+    }
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/poetry')) {
       return send(res, 200, await readFile(PAGE, 'utf8'), 'text/html; charset=utf-8');
     }

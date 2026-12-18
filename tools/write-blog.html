@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-wave.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=wave2" />
     <title>写作 · 毛巾坏</title>
     <style>
       *, *::before, *::after { box-sizing: border-box; }
@@ -341,7 +342,10 @@
           dirty = false;
           const a = document.createElement('a');
           a.href = data.url;
-          a.target = '_blank';
+          if (a.origin !== location.origin) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
           a.textContent = data.url;
           $('#status').replaceChildren(data.log.join('\n') + '\n', a);
           await loadList();

@@ -25,12 +25,12 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <base target="_blank" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-wave.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=wave2" />
     <link rel="alternate" type="application/rss+xml" title="毛巾坏 · 随想、手记与诗歌" href="/rss.xml" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="article" />
@@ -39,8 +39,8 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <header class="top">
-      <span><a href="/"><img class="logo" src="/marks/wave.svg" alt="" width="24" height="24" />{author}</a><span class="sep">/</span><a href={path}>{label}</a></span>
-      {back ? <a class="meta" href={back}>← 返回列表</a> : <a href="/nav/">导航 ↗</a>}
+      <span><a href="/"><img class="logo" src="/marks/wave.svg" alt="" width="24" height="24" />{author}</a><span class="sep">/</span><a href={back ?? path}>{label}</a></span>
+      {back ? <a class="meta" href={back}>← 返回列表</a> : <a href="/nav/">导航 →</a>}
     </header>
     <main class:list={{ poetry: kind === 'poetry' }}>
       <slot />

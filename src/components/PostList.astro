@@ -23,7 +23,7 @@ const rows = posts.map((p, i) => ({
       {rows.map(({ post, year, firstOfYear }) => (
         <li class:list={{ gap: firstOfYear }}>
           <span class="year meta">{firstOfYear ? year : ''}</span>
-          <a href={`${base}${post.id}/`} class:list={['title', { locked: !post.data.public }]}>
+          <a href={`${base}${post.id}/`} target="_blank" rel="noopener" class:list={['title', { locked: !post.data.public }]}>
             {post.data.title}
           </a>
           <span class="meta">{post.data.date.slice(5).replace('-', '.')}</span>

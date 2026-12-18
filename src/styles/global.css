@@ -55,7 +55,7 @@ img, iframe { display: block; max-width: 100%; }
   .directory span { display: inline-block; }
   @media (hover: hover) {
     a:hover .logo { transform: rotate(-8deg); }
-    .directory:hover span { transform: translate(2px,-2px); }
+    .directory:hover span { transform: translateX(3px); }
     .sites a:hover .name, .list .title:hover { transform: translateX(4px); }
   }
 }
