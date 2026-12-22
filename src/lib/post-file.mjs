@@ -18,6 +18,7 @@ export function parsePost(text) {
 export function serializePost(p) {
   let fm = `title: ${JSON.stringify(p.title)}\ndate: ${JSON.stringify(p.date)}\n`;
   if (p.modified) fm += `modified: ${JSON.stringify(p.modified)}\n`;
+  if (p.modifiedAt) fm += `modifiedAt: ${JSON.stringify(p.modifiedAt)}\n`;
   if (p.category === 'study') fm += 'category: "study"\n';
   if (p.starred === true) fm += 'starred: true\n';
   if (!p.public) fm += `public: false\nlockReason: ${JSON.stringify(p.lockReason)}\n`;
@@ -44,8 +45,11 @@ export function cleanPost(input, original = '', now = new Date()) {
     const previous = parsePost(original);
     if (previous.title?.trim() !== p.title || previous.body.trim() !== p.body) {
       p.modified = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(now);
+      // 同一天多次修订时，阅读器仍能区分不同版本。
+      p.modifiedAt = now.toISOString();
     } else if (previous.modified) {
       p.modified = previous.modified;
+      p.modifiedAt = previous.modifiedAt;
     }
   }
   return p;
