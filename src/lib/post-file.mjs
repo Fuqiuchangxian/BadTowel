@@ -17,6 +17,7 @@ export function parsePost(text) {
 /** 未公开的文章正文也写进文件，但博客页面不会渲染它 */
 export function serializePost(p) {
   let fm = `title: ${JSON.stringify(p.title)}\ndate: ${JSON.stringify(p.date)}\n`;
+  if (p.modified) fm += `modified: ${JSON.stringify(p.modified)}\n`;
   if (p.category === 'study') fm += 'category: "study"\n';
   if (p.starred === true) fm += 'starred: true\n';
   if (!p.public) fm += `public: false\nlockReason: ${JSON.stringify(p.lockReason)}\n`;
@@ -24,7 +25,7 @@ export function serializePost(p) {
 }
 
 /** 校验并整理页面提交的内容，出错时抛出中文提示 */
-export function cleanPost(input) {
+export function cleanPost(input, original = '', now = new Date()) {
   const p = {
     title: String(input.title ?? '').trim(),
     date: String(input.date ?? ''),
@@ -38,6 +39,15 @@ export function cleanPost(input) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) throw new Error('日期格式应为 2026-09-28');
   if (!p.body) throw new Error('正文不能为空');
   if (input.id != null && !/^\d+$/.test(String(input.id))) throw new Error('文章编号不对');
+  // 只由已保存的原稿决定修订日期，不信任表单传入的日期，也不把管理操作当修订。
+  if (original) {
+    const previous = parsePost(original);
+    if (previous.title?.trim() !== p.title || previous.body.trim() !== p.body) {
+      p.modified = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(now);
+    } else if (previous.modified) {
+      p.modified = previous.modified;
+    }
+  }
   return p;
 }
 

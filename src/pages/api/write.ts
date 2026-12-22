@@ -104,7 +104,7 @@ export const POST: APIRoute = async ({ request }) => {
     const id = isNew ? nextId(files.map((f) => f.name)) : String(input.id);
     const existing = files.find((f) => f.name === `${id}.md`);
     if (starOnly && !existing) return json({ error: '找不到这篇文章' }, 404);
-    const post = starOnly ? parsePost(existing!.text) : cleanPost(input);
+    const post = starOnly ? parsePost(existing!.text) : cleanPost(input, existing?.text);
     const content = starOnly ? setStar(existing!.text, input.starred) : serializePost(post);
     const url = `${SITE}/${kind}/${id}/`;
 

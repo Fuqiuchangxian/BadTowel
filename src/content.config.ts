@@ -7,6 +7,7 @@ import { z } from 'astro/zod';
 const schema = z.object({
   title: z.string(),
   date: z.string(),
+  modified: z.string().optional(),
   public: z.boolean().default(true),
   starred: z.boolean().default(false),
   lockReason: z.string().default(''),

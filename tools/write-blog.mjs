@@ -41,13 +41,13 @@ const getPost = async (kind, id) => ({ id, ...parsePost(await readFile(path.join
 
 async function publish(input) {
   const starOnly = input.action === 'setStar';
-  if (starOnly && !/^\d+$/.test(String(input.id))) throw new Error('文章编号不对');
+  if ((starOnly || input.id != null) && !/^\d+$/.test(String(input.id))) throw new Error('文章编号不对');
   const kind = kindOf(input.kind);
   const isNew = !input.id;
   const id = isNew ? nextId(await names(kind)) : String(input.id);
   const file = path.join(dirOf(kind), `${id}.md`);
-  const original = starOnly ? await readFile(file, 'utf8') : '';
-  const p = starOnly ? parsePost(original) : cleanPost(input);
+  const original = isNew ? '' : await readFile(file, 'utf8');
+  const p = starOnly ? parsePost(original) : cleanPost(input, original);
   await writeFile(file, starOnly ? setStar(original, input.starred) : serializePost(p));
 
   const rel = `${DIRS[kind]}/${id}.md`;

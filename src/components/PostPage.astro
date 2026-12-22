@@ -13,7 +13,7 @@ interface Props {
 const { post, newer, older, kind } = Astro.props;
 const { path } = sections[kind];
 const listUrl = post.data.category === 'study' ? `${path}#study` : path;
-const { title, date, lockReason } = post.data;
+const { title, date, modified, lockReason } = post.data;
 const locked = !post.data.public;
 const { Content } = await render(post);
 const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').slice(0, 80);
@@ -23,7 +23,10 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
   <article class:list={{ poem: kind === 'poetry' }}>
     <h1>{title}</h1>
     {post.data.starred && <p class="meta author-note">这是作者认为喜欢的内容。</p>}
-    <p class="meta">{formatDate(date)}</p>
+    <p class="meta dates">
+      <span>创作于 <time datetime={date}>{formatDate(date)}</time></span>
+      {modified && <span>最后修改于 <time datetime={modified}>{formatDate(modified)}</time></span>}
+    </p>
     {
       locked ? (
         <div class="body locked">
@@ -79,6 +82,8 @@ const excerpt = locked ? lockReason : (post.body ?? '').replace(/\s+/g, ' ').sli
     letter-spacing: 0.04em;
   }
   h1 + .meta { margin-top: 8px; }
+  .dates { display: flex; flex-wrap: wrap; gap: 2px 1.4em; }
+  .dates span { white-space: nowrap; }
   article .author-note { color: #737373; font-size: 13px; letter-spacing: .02em; }
   article .author-note + .meta { margin-top: 3px; }
   .body { margin-top: 56px; }
